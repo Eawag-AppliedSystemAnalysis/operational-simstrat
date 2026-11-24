@@ -333,6 +333,43 @@ def values_at_times(df, time):
     return np.array(df_m["values"])
 
 
+# Topographic shading of direct solar radiation (static/shading/<key>.csv: share of the lake surface in direct sun,
+# hourly in UTC for one year, computed with HORAYZON from the swisstopo DHM25, see the topography-shading-of-swiss-lakes
+# repository). Only the direct part of the global radiation is shaded; it is estimated from the cloud cover as
+# DIRECT_FRACTION_CLEAR_SKY * (1 - cloud) (diffuse fraction vs clearness index fitted on MeteoSwiss stations).
+DIRECT_FRACTION_CLEAR_SKY = 0.8
+# Radiation values are means over the preceding hour (MeteoSwiss convention): the shading is taken at the middle of the
+# hour. The coefficient is 0 when the sun is below the horizon, so this also gives about half in the sunrise/sunset hours.
+SHADING_TIME_OFFSET_HOURS = -0.5
+
+
+def load_shading(repo_dir, key):
+    """Shading coefficients of a lake as an array of 366 x 24 (days of a leap year, hours UTC), or None."""
+    file = os.path.join(repo_dir, "static", "shading", "{}.csv".format(key))
+    if not os.path.exists(file):
+        return None
+    table = pd.read_csv(file, index_col=0)
+    if table.shape != (366, 24):
+        raise ValueError("Shading file {} must have 366 days x 24 hours".format(file))
+    return table.to_numpy(dtype=float)
+
+
+def shade_solar_radiation(time, sol, cloud, shading, reference_date):
+    """Global radiation with the direct part reduced by the topographic shading.
+    time: Simstrat time (days since reference_date, UTC), sol: global radiation, cloud: cloud cover (0-1)."""
+    sol = np.asarray(sol, dtype=float)
+    t = pd.Timestamp(reference_date) + pd.to_timedelta(np.asarray(time, dtype=float) * 24 + SHADING_TIME_OFFSET_HOURS,
+                                                       unit="h")
+    # Hour within the leap year 2020 of the table: same month, day and time of day (29 Feb only in leap years)
+    day_2020 = pd.to_datetime(pd.DataFrame({"year": 2020, "month": t.month, "day": t.day})).dt.dayofyear.to_numpy() - 1
+    hour = day_2020 * 24 + t.hour.to_numpy() + t.minute.to_numpy() / 60 + t.second.to_numpy() / 3600
+    values = shading.ravel()
+    coefficient = np.interp(hour, np.arange(len(values) + 1), np.append(values, values[0]))  # periodic over the year
+    cloud = np.clip(np.nan_to_num(np.asarray(cloud, dtype=float), nan=1.0), 0, 1)  # unknown cloud cover: no shading
+    direct = DIRECT_FRACTION_CLEAR_SKY * (1 - cloud) * sol
+    return sol - direct * (1 - coefficient)
+
+
 def wind_to_components(raw_data, output, log):
     log.info("Processing wind from magnitude and direction to components", indent=1)
     wind_direction = raw_data["wind_direction"]

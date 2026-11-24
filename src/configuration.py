@@ -17,6 +17,7 @@ class Config(object):
             "observations_dir": {"default": os.path.join(self.repo_dir, "observations"), "verify": verify.verify_string, "desc": "Folder containing {key}.csv initial-condition profiles per lake"},
             "simstrat_version": {"default": "3.0.4", "verify": verify.verify_string, "desc": "Version of Simstrat"},
             "couple_aed2": {"default": True, "verify": verify.verify_bool, "desc": "Couple water quality model AED2"},
+            "topography_shading": {"default": True, "verify": verify.verify_bool, "desc": "Reduce the direct solar radiation by the topographic shading in static/shading/{key}.csv (lakes without a file are not shaded)"},
             "forecast": {"default": True, "verify": verify.verify_bool, "desc": "Forecast values using meteo forecast"},
             "ensemble_forecast": {"default": False, "verify": verify.verify_bool, "desc": "Run every ICON-CH2-EPS member for the forecast days and publish the median run with T_p10/T_p90 (MeteoSwiss ICON lakes only, falls back to the ensemble-mean forecast)"},
             "ensemble_workers": {"default": 4, "verify": verify.verify_integer, "desc": "Ensemble members run concurrently per lake"},

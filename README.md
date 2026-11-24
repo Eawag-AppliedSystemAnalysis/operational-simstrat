@@ -97,6 +97,18 @@ In-situ observations are used in two places:
 - **Calibration** — required to calibrate the lakes. Read from `lake-calibrator/observations` with the
   structure `{lake-key}/{parameter}.csv`. See [Calibration](#observations-1) for the format.
 
+## Topographic shading
+
+Mountains around a lake block the direct sunlight for part of the day. For the 81 Swiss lakes in `static/shading/`,
+the direct part of the global radiation is reduced accordingly (`topography_shading`, default `true`); the diffuse part
+is not changed. Each file `{lake-key}.csv` holds the share of the lake surface in direct sun for every hour (UTC) of a
+leap year (366 rows x 24 columns; 0 also when the sun is below the horizon). It was computed with
+[HORAYZON](https://doi.org/10.5194/gmd-15-6817-2022) from the swisstopo DHM25 (repository
+topography-shading-of-swiss-lakes). The direct part is estimated as 0.8 x (1 - cloud cover) of the global radiation,
+and the shading is taken at the middle of each hour because the radiation values are means over the preceding hour.
+It is applied to the measured forcing, the forecast and every ensemble member. Lakes without a file (outside
+Switzerland or crossing the border) are not shaded.
+
 ## Run Simulation
 
 ### Docker
