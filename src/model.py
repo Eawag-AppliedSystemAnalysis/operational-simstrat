@@ -462,6 +462,7 @@ class Simstrat(object):
 
     def create_forcing_file(self):
         self.log.begin_stage("create_forcing_file")
+        self.shading = load_shading(self.key) if self.args.get("topography_shading", True) else None
         forcing_data = download_forcing_data(self.forcing_parameters,
                                              self.start_date,
                                              self.end_date,
@@ -474,13 +475,8 @@ class Simstrat(object):
                                              self.parameters["reference_date"],
                                              self.args["data_api"],
                                              self.args["visualcrossing_key"],
-                                             self.log)
-        self.shading = load_shading(self.args["repo_dir"], self.key) if self.args.get("topography_shading", True) else None
-        if self.shading is not None:
-            self.log.info("Applying topographic shading to the direct solar radiation", indent=1)
-            forcing_data["sol"]["data"] = shade_solar_radiation(forcing_data["Time"]["data"], forcing_data["sol"]["data"],
-                                                                forcing_data["cloud"]["data"], self.shading,
-                                                                self.parameters["reference_date"])
+                                             self.log,
+                                             self.shading)
         forcing_data = quality_assurance_forcing_data(forcing_data, self.log)
         self.log.info("Interpolating small data gaps", indent=1)
         forcing_data = interpolate_forcing_data(forcing_data)
