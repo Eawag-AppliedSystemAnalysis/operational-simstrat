@@ -113,6 +113,9 @@ radiation. For the 81 Swiss lakes in `static/shading/` the global radiation is c
 - Only the direct part is shaded. With the clearness index si = 1 - cloud cover, the direct part of the unshaded
   global radiation is 0.8 x si (diffuse fraction vs clearness index fitted on MeteoSwiss stations), so
   G_lake = G_station x (1 - 0.8 si (1 - f_lake)) / (1 - 0.8 si (1 - f_station)).
+- Where the station is shaded and the lake is not, the diffuse station value is scaled up (by up to 5 on clear days).
+  The lake radiation is limited to the clear-sky radiation at the lake (with its shading), but never below the
+  station value, because the 24 h cloud estimate can otherwise give physically impossible hours (> 1361 W/m2).
 - The cloud cover estimated from the measured radiation compares it with the clear-sky radiation at the station
   without its direct part while the station is shaded.
 - The forecast (ICON, VisualCrossing) and the ensemble members are treated as unshaded (f_station = 1).

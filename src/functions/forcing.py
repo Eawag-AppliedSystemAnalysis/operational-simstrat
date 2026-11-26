@@ -60,7 +60,9 @@ def download_forcing_data(output, start, end, forcing, forecast, forcing_forecas
     if lake_shading is not None:
         log.info("Applying topographic shading to the direct solar radiation", indent=1)
         output["sol"]["data"] = shade_solar_radiation(output["Time"]["data"], output["sol"]["data"], output["cloud"]["data"],
-                                                      lake_shading, reference_date, np.where(measured, f_station, 1))
+                                                      lake_shading, reference_date, np.where(measured, f_station, 1),
+                                                      clear_sky_at(output["Time"]["data"], reference_date, elevation,
+                                                                   output["vap"]["data"], latitude, longitude))
     return output
 
 
@@ -389,15 +391,31 @@ def shading_at(time, shading, reference_date):
     return np.interp(hour, np.arange(len(values) + 1), np.append(values, values[0]))  # periodic over the year
 
 
-def shade_solar_radiation(time, sol, cloud, lake_shading, reference_date, f_station=None):
+def shade_solar_radiation(time, sol, cloud, lake_shading, reference_date, f_station=None, clear_sky=None):
     """Global radiation at the lake from the global radiation at the station (or of a forecast, f_station = 1).
-    f_station: share of the station in direct sun at the given times (None: open horizon)."""
+    f_station: share of the station in direct sun at the given times (None: open horizon).
+    clear_sky: unshaded clear-sky global radiation at the lake (None: no limit). Where the station is shaded and the
+    lake is not, the diffuse station value is scaled up by up to 1 / (1 - DIRECT_FRACTION_CLEAR_SKY); with the 24 h
+    cloud estimate this can exceed any physical value in single hours. The result is therefore limited to the
+    clear-sky radiation at the lake (with its shading), but never below the value measured at the station."""
     sol = np.asarray(sol, dtype=float)
     f_lake = shading_at(time, lake_shading, reference_date)
     f_station = np.ones(len(sol)) if f_station is None else np.asarray(f_station, dtype=float)
     si = 1 - np.clip(np.nan_to_num(np.asarray(cloud, dtype=float), nan=1.0), 0, 1)  # unknown cloud cover: no shading
     a = DIRECT_FRACTION_CLEAR_SKY * si
-    return sol * (1 - a * (1 - f_lake)) / (1 - a * (1 - f_station))
+    lake = sol * (1 - a * (1 - f_lake)) / (1 - a * (1 - f_station))
+    if clear_sky is not None:
+        limit = np.asarray(clear_sky, dtype=float) * (1 - DIRECT_FRACTION_CLEAR_SKY * (1 - f_lake))
+        lake = np.minimum(lake, np.fmax(sol, np.nan_to_num(limit, nan=np.inf)))  # no clear-sky value: no limit
+    return lake
+
+
+def clear_sky_at(time, reference_date, elevation, vapour_pressure, latitude, longitude):
+    """Clear-sky global radiation at Simstrat times (days since reference_date), at the middle of the preceding hour
+    (radiation values are hourly means, see SHADING_TIME_OFFSET_HOURS)."""
+    t = pd.Timestamp(reference_date) + pd.to_timedelta(np.asarray(time, dtype=float) * 24 + SHADING_TIME_OFFSET_HOURS, unit="h")
+    return clear_sky_solar_radiation(list(t.to_pydatetime()), air_pressure_from_elevation(elevation), vapour_pressure,
+                                     latitude, longitude)
 
 
 def wind_to_components(raw_data, output, log):
