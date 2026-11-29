@@ -17,7 +17,8 @@ from functions.aed2 import create_aed_configuration_file, compute_oxygen_inflows
 from functions.inflow import collect_inflow_data, interpolate_inflow_data, quality_assurance_inflow_data, \
     fill_inflow_data, merge_surface_inflows
 from functions.forcing import metadata_from_forcing, download_forcing_data, interpolate_forcing_data, fill_forcing_data, \
-    quality_assurance_forcing_data, meteodata_forecast_members, member_forcing_data
+    quality_assurance_forcing_data, meteodata_forecast_members, member_forcing_data, load_shading, \
+    shade_solar_radiation
 from functions.par import update_par_file, overwrite_par_file_dates
 from functions.observations import (initial_conditions_from_observations,
                                     climatology_initial_conditions_from_observations,
@@ -141,6 +142,7 @@ class Simstrat(object):
         self.end_date = datetime.now().replace(tzinfo=timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
         self.forecast = False
         self.forcing_data = None
+        self.shading = None
         self.ensemble = False
         self.forecast_start = None
         self.ensemble_results = None
@@ -460,6 +462,7 @@ class Simstrat(object):
 
     def create_forcing_file(self):
         self.log.begin_stage("create_forcing_file")
+        self.shading = load_shading(self.key) if self.args.get("topography_shading", True) else None
         forcing_data = download_forcing_data(self.forcing_parameters,
                                              self.start_date,
                                              self.end_date,
@@ -472,7 +475,8 @@ class Simstrat(object):
                                              self.parameters["reference_date"],
                                              self.args["data_api"],
                                              self.args["visualcrossing_key"],
-                                             self.log)
+                                             self.log,
+                                             self.shading)
         forcing_data = quality_assurance_forcing_data(forcing_data, self.log)
         self.log.info("Interpolating small data gaps", indent=1)
         forcing_data = interpolate_forcing_data(forcing_data)
@@ -702,6 +706,10 @@ class Simstrat(object):
                 shutil.copytree(source, os.path.join(member_dir, name), copy_function=link_or_copy)
             else:
                 link_or_copy(source, os.path.join(member_dir, name))
+        if self.shading is not None:
+            member_df = member_df.copy()
+            member_df["sol"] = shade_solar_radiation(member_df["Time"], member_df["sol"], member_df["cloud"], self.shading,
+                                                     self.parameters["reference_date"])
         forcing = member_forcing_data(self.forcing_data, member_df, self.forecast_start,
                                       self.parameters["reference_date"])
         forcing = quality_assurance_forcing_data(forcing, QuietLog())

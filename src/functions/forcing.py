@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 from .general import (call_url, adjust_temperature_for_altitude_difference, air_pressure_from_elevation, detect_gaps,
                       clear_sky_solar_radiation, datetime_to_simstrat_time,
                       calculate_mean_wind_direction, interpolate_timeseries, fill_day_of_year,
-                      vapor_pressure_from_relative_humidity_and_temperature, get_elevation_eudem25, calculate_vapor_pressure,
+                      get_elevation_eudem25, calculate_vapor_pressure,
                       get_elevation)
 
 import matplotlib.pyplot as plt
@@ -43,8 +43,12 @@ def metadata_from_forcing(forcing, api):
     return max(start_list), min(end_list)
 
 
-def download_forcing_data(output, start, end, forcing, forecast, forcing_forecast, elevation, latitude, longitude, reference_date, api, visualcrossing_key, log):
-    output = meteodata_from_meteostations(start, end, forcing, elevation, latitude, longitude, reference_date, output, api, log)
+def download_forcing_data(output, start, end, forcing, forecast, forcing_forecast, elevation, latitude, longitude, reference_date, api, visualcrossing_key, log,
+                          lake_shading=None):
+    output = meteodata_from_meteostations(start, end, forcing, elevation, latitude, longitude, reference_date, output, api, log,
+                                          shading=lake_shading is not None)
+    measured = ~np.isnan(np.asarray(output["sol"]["data"], dtype=float))
+    f_station = output["sol"].pop("f_station")
     if forecast:
         if forcing_forecast["source"].lower() == "meteoswiss":
             output = meteodata_forecast_from_meteoswiss(forcing_forecast, elevation, latitude, longitude, reference_date, output, api, log)
@@ -53,6 +57,12 @@ def download_forcing_data(output, start, end, forcing, forecast, forcing_forecas
     estimate = output["cloud"].pop("estimate")
     missing = np.isnan(output["cloud"]["data"])
     output["cloud"]["data"][missing] = estimate[missing]
+    if lake_shading is not None:
+        log.info("Applying topographic shading to the direct solar radiation", indent=1)
+        output["sol"]["data"] = shade_solar_radiation(output["Time"]["data"], output["sol"]["data"], output["cloud"]["data"],
+                                                      lake_shading, reference_date, np.where(measured, f_station, 1),
+                                                      clear_sky_at(output["Time"]["data"], reference_date, elevation,
+                                                                   output["vap"]["data"], latitude, longitude))
     return output
 
 
@@ -158,7 +168,8 @@ STATION_PARAMETERS = ["wind_speed", "wind_direction", "precipitation", "air_temp
                       "vapour_pressure", "relative_humidity"]
 
 
-def meteodata_from_meteostations(start, end, forcing, elevation, latitude, longitude, reference_date, output, api, log):
+def meteodata_from_meteostations(start, end, forcing, elevation, latitude, longitude, reference_date, output, api, log,
+                                 shading=False):
     """Hourly forcing from the lake's meteo stations. For each variable the first station in the list that measures it
     is the primary; later stations fill the primary's gaps."""
     endpoint = api + "/{}/meteodata/measured/{}/{}/{}?variables={}&resample=hourly"
@@ -180,14 +191,40 @@ def meteodata_from_meteostations(start, end, forcing, elevation, latitude, longi
     output["sol"]["data"] = raw_data["global_radiation"]
     air_pressure = air_pressure_from_elevation(elevation)
     if "vapour_pressure" not in raw_data:
-        raw_data["vapour_pressure"] = calculate_vapor_pressure(raw_data["air_temperature"], raw_data["relative_humidity"], air_pressure)
+        # Vapour pressure from the relative humidity with the temperature at the humidity station's elevation (the air
+        # temperature above is corrected to the lake elevation). The vapour pressure, not the relative humidity, is
+        # roughly conserved over the elevation difference: with the lake-elevation temperature it would be ~20-25 %
+        # too high for a station 500 m above the lake.
+        rh_station = primary_station("relative_humidity", start, forcing)
+        temperature, rh_pressure = raw_data["air_temperature"], air_pressure
+        if rh_station is not None:
+            temperature = adjust_temperature_for_altitude_difference(temperature, rh_station["elevation"] - elevation)
+            rh_pressure = air_pressure_from_elevation(rh_station["elevation"])
+        raw_data["vapour_pressure"] = calculate_vapor_pressure(temperature, raw_data["relative_humidity"], rh_pressure)
     output["vap"]["data"] = raw_data["vapour_pressure"]
     if "precipitation" in raw_data:
         output["rain"]["data"] = raw_data["precipitation"] * 0.001  # Convert mm to m
     else:
         output["rain"]["data"] = np.zeros(len(raw_data["air_temperature"]))
-    estimate_cloud_cover(output, time, air_pressure, latitude, longitude, log)
+    # Share of the radiation station in direct sun (1 = open horizon), used for the cloud estimate and the shading
+    f_station = np.ones(len(time))
+    station = primary_station("global_radiation", start, forcing) if shading else None
+    if station is not None:
+        station_shading = load_shading(station["id"], station=True)
+        if station_shading is not None:
+            log.info("Using the terrain shading of radiation station {}".format(station["id"]), indent=1)
+            f_station = shading_at(output["Time"]["data"], station_shading, reference_date)
+    output["sol"]["f_station"] = f_station
+    estimate_cloud_cover(output, time, air_pressure, latitude, longitude, log, f_station)
     return output
+
+
+def primary_station(p_id, start, forcing):
+    """The station that station_series uses as the primary for p_id (first in the list with data after start)."""
+    for station in forcing:
+        if p_id in station["parameters"].keys() and station["parameters"][p_id]["end_date"] >= start:
+            return station
+    return None
 
 
 def station_series(p_id, start, end, forcing, elevation, endpoint, log):
@@ -316,6 +353,71 @@ def values_at_times(df, time):
     return np.array(df_m["values"])
 
 
+# Topographic shading of direct solar radiation. static/shading/<key>.csv: share of the lake surface in direct sun for
+# every hour (UTC) of a leap year (366 x 24, 0 also when the sun is below the horizon), computed with HORAYZON from the
+# swisstopo DHM25 (repository topography-shading-of-swiss-lakes). static/shading/stations/<id>.csv: the same (0 or 1)
+# for the radiation stations, from the horizon of the DHM25 at the station. Only the direct part of the radiation is
+# shaded. With the clearness index si = 1 - cloud cover, the direct part of the unshaded global radiation is
+# DIRECT_FRACTION_CLEAR_SKY * si (diffuse fraction vs clearness index fitted on MeteoSwiss stations), so
+#   G_station = G_free * (1 - a * (1 - f_station)),  G_lake = G_free * (1 - a * (1 - f_lake)),  a = 0.8 * si.
+DIRECT_FRACTION_CLEAR_SKY = 0.8
+# Radiation values are means over the preceding hour (MeteoSwiss convention): the shading is taken at the middle of the
+# hour, which also gives about half in the sunrise and sunset hours.
+SHADING_TIME_OFFSET_HOURS = -0.5
+SHADING_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "static", "shading")
+
+
+def load_shading(name, station=False):
+    """Shading table (366 x 24) of a lake key, or of a station id with station=True; None if there is no file."""
+    file = os.path.join(SHADING_DIR, "stations" if station else "", "{}.csv".format(name))
+    if not os.path.exists(file):
+        return None
+    table = pd.read_csv(file, index_col=0)
+    if table.shape != (366, 24):
+        raise ValueError("Shading file {} must have 366 days x 24 hours".format(file))
+    return table.to_numpy(dtype=float)
+
+
+def shading_at(time, shading, reference_date):
+    """Shading coefficient at Simstrat times (days since reference_date, UTC); 1 everywhere if shading is None."""
+    time = np.asarray(time, dtype=float)
+    if shading is None:
+        return np.ones(len(time))
+    t = pd.Timestamp(reference_date) + pd.to_timedelta(time * 24 + SHADING_TIME_OFFSET_HOURS, unit="h")
+    # Hour within the leap year 2020 of the table: same month, day and time of day
+    day_2020 = pd.to_datetime(pd.DataFrame({"year": 2020, "month": t.month, "day": t.day})).dt.dayofyear.to_numpy() - 1
+    hour = day_2020 * 24 + t.hour.to_numpy() + t.minute.to_numpy() / 60 + t.second.to_numpy() / 3600
+    values = shading.ravel()
+    return np.interp(hour, np.arange(len(values) + 1), np.append(values, values[0]))  # periodic over the year
+
+
+def shade_solar_radiation(time, sol, cloud, lake_shading, reference_date, f_station=None, clear_sky=None):
+    """Global radiation at the lake from the global radiation at the station (or of a forecast, f_station = 1).
+    f_station: share of the station in direct sun at the given times (None: open horizon).
+    clear_sky: unshaded clear-sky global radiation at the lake (None: no limit). Where the station is shaded and the
+    lake is not, the diffuse station value is scaled up by up to 1 / (1 - DIRECT_FRACTION_CLEAR_SKY); with the 24 h
+    cloud estimate this can exceed any physical value in single hours. The result is therefore limited to the
+    clear-sky radiation at the lake (with its shading), but never below the value measured at the station."""
+    sol = np.asarray(sol, dtype=float)
+    f_lake = shading_at(time, lake_shading, reference_date)
+    f_station = np.ones(len(sol)) if f_station is None else np.asarray(f_station, dtype=float)
+    si = 1 - np.clip(np.nan_to_num(np.asarray(cloud, dtype=float), nan=1.0), 0, 1)  # unknown cloud cover: no shading
+    a = DIRECT_FRACTION_CLEAR_SKY * si
+    lake = sol * (1 - a * (1 - f_lake)) / (1 - a * (1 - f_station))
+    if clear_sky is not None:
+        limit = np.asarray(clear_sky, dtype=float) * (1 - DIRECT_FRACTION_CLEAR_SKY * (1 - f_lake))
+        lake = np.minimum(lake, np.fmax(sol, np.nan_to_num(limit, nan=np.inf)))  # no clear-sky value: no limit
+    return lake
+
+
+def clear_sky_at(time, reference_date, elevation, vapour_pressure, latitude, longitude):
+    """Clear-sky global radiation at Simstrat times (days since reference_date), at the middle of the preceding hour
+    (radiation values are hourly means, see SHADING_TIME_OFFSET_HOURS)."""
+    t = pd.Timestamp(reference_date) + pd.to_timedelta(np.asarray(time, dtype=float) * 24 + SHADING_TIME_OFFSET_HOURS, unit="h")
+    return clear_sky_solar_radiation(list(t.to_pydatetime()), air_pressure_from_elevation(elevation), vapour_pressure,
+                                     latitude, longitude)
+
+
 def wind_to_components(raw_data, output, log):
     log.info("Processing wind from magnitude and direction to components", indent=1)
     wind_direction = raw_data["wind_direction"]
@@ -327,15 +429,28 @@ def wind_to_components(raw_data, output, log):
     output["v"]["data"] = -wind_magnitude * np.cos(wind_direction * np.pi / 180)
 
 
-def estimate_cloud_cover(output, time, air_pressure, latitude, longitude, log):
+def estimate_cloud_cover(output, time, air_pressure, latitude, longitude, log, f_station=None):
     log.info("Estimate cloudiness based on ratio between measured and theoretical solar radiation", indent=1)
-    cssr = clear_sky_solar_radiation(time, air_pressure, output["vap"]["data"], latitude, longitude)
+    # Clear-sky radiation at the station: without the direct part while the terrain shades the station
+    station_factor = 1 if f_station is None else 1 - DIRECT_FRACTION_CLEAR_SKY * (1 - np.asarray(f_station))
+    cssr = clear_sky_solar_radiation(time, air_pressure, output["vap"]["data"], latitude, longitude) * station_factor
     df = pd.DataFrame({"cssr": cssr, "swr": output["sol"]["data"]})
-    cssr_rolling = df['cssr'].rolling(window=24, center=True, min_periods=1).mean()
-    swr_rolling = df['swr'].rolling(window=24, center=True, min_periods=1).mean()
-    solar_index = np.interp(swr_rolling / cssr_rolling, [0, 1],
-                            [0, 1])  # Flerchinger et al. (2009), Crawford and Duchon (1999)
-    cloud = 1 - solar_index
+    # Both 24 h means over the same hours: where either the measured or the clear-sky radiation (e.g. missing vapour
+    # pressure) is missing, both are excluded. Otherwise a gap in the measured radiation at midday leaves the bright
+    # hours in the clear-sky mean only (cloud cover too high), and a gap in the clear-sky radiation the opposite.
+    valid = df["cssr"].notna() & df["swr"].notna()
+    cssr_rolling = df["cssr"].where(valid).rolling(window=24, center=True, min_periods=1).sum()
+    swr_rolling = df["swr"].where(valid).rolling(window=24, center=True, min_periods=1).sum()
+    # Windows in which the valid hours hold less than half of the clear-sky radiation (most of the daylight missing)
+    # give no estimate; they are interpolated in time from the neighbouring windows below.
+    # (reference: clear-sky radiation of all hours, with gaps in the vapour pressure interpolated for this purpose only)
+    vap_filled = pd.Series(output["vap"]["data"], dtype=float).interpolate(limit_direction="both").to_numpy()
+    cssr_all = pd.Series(clear_sky_solar_radiation(time, air_pressure, vap_filled, latitude, longitude) * station_factor).rolling(
+        window=24, center=True, min_periods=1).sum()
+    enough = cssr_rolling >= 0.5 * cssr_all
+    ratio = (swr_rolling / cssr_rolling).where(enough & (cssr_rolling > 0))
+    solar_index = np.interp(ratio, [0, 1], [0, 1])  # Flerchinger et al. (2009), Crawford and Duchon (1999)
+    cloud = pd.Series(1 - solar_index).interpolate(limit_direction="both").to_numpy()
     # The 24 h rolling window extends the estimate ~12 h beyond the last solar observation. Only keep it where solar
     # radiation was observed, so a forecast's cloud cover takes over after the observations; the full estimate is the
     # fallback where neither is available (applied in download_forcing_data).
@@ -364,6 +479,9 @@ def meteodata_forecast_from_meteoswiss(forcing_forecast, elevation, latitude, lo
         df['Time'] = pd.to_datetime(df['utc_time'], utc=True)
         df['Time'] = df.apply(lambda row: datetime_to_simstrat_time(row['Time'], reference_date), axis=1)
         df["T_2M"] = df["T_2M"] - 273.15  # Kelvin to celsius
+        # vapour pressure at the grid point (conserved over the elevation difference, unlike the relative humidity)
+        df["vap"] = calculate_vapor_pressure(df["T_2M"].values, df["RELHUM_2M"].values,
+                                             air_pressure_from_elevation(grid_elevation))
         df["T_2M"] = adjust_temperature_for_altitude_difference(df["T_2M"].values, elevation - grid_elevation)
         df["TOT_PREC"] = df["TOT_PREC"] * 0.001  # kg m-2 to m/hr
         df["CLCT"] = df["CLCT"] * 0.01  # Percentage to fraction
@@ -371,7 +489,6 @@ def meteodata_forecast_from_meteoswiss(forcing_forecast, elevation, latitude, lo
         df["v"] = df["V"]
         df["Tair"] = df["T_2M"]
         df["sol"] = df["GLOB"]
-        df["vap"] = vapor_pressure_from_relative_humidity_and_temperature(df["T_2M"].values, df["RELHUM_2M"])
         df["cloud"] = df["CLCT"]
         df["rain"] = df["TOT_PREC"]
         df = df[parameters]
@@ -421,6 +538,9 @@ def icon_to_forcing(df, elevation, grid_elevation, reference_date):
     df['Time'] = pd.to_datetime(df['utc_time'], utc=True)
     df['Time'] = df.apply(lambda row: datetime_to_simstrat_time(row['Time'], reference_date), axis=1)
     df["T_2M"] = df["T_2M"] - 273.15  # Kelvin to celsius
+    # vapour pressure at the grid point (conserved over the elevation difference, unlike the relative humidity)
+    df["vap"] = calculate_vapor_pressure(df["T_2M"].values, df["RELHUM_2M"].values,
+                                         air_pressure_from_elevation(grid_elevation))
     df["T_2M"] = adjust_temperature_for_altitude_difference(df["T_2M"].values, elevation - grid_elevation)
     df["TOT_PREC"] = df["TOT_PREC"] * 0.001  # kg m-2 to m/hr
     df["CLCT"] = df["CLCT"] * 0.01  # Percentage to fraction
@@ -428,7 +548,6 @@ def icon_to_forcing(df, elevation, grid_elevation, reference_date):
     df["v"] = df["V"]
     df["Tair"] = df["T_2M"]
     df["sol"] = df["GLOB"]
-    df["vap"] = vapor_pressure_from_relative_humidity_and_temperature(df["T_2M"].values, df["RELHUM_2M"])
     df["cloud"] = df["CLCT"]
     df["rain"] = df["TOT_PREC"]
     return df[FORCING_COLUMNS]
@@ -492,13 +611,14 @@ def meteodata_forecast_from_visualcrossing(forcing_forecast, elevation, latitude
     data_flat = [hour for day in data["days"] for hour in day["hours"]]
     data_dict = {key: [hour[key] for hour in data_flat] for key in ["datetimeEpoch", "temp", "humidity", "precip", "windspeed", "winddir", "cloudcover", "solarradiation"]}
     df = pd.DataFrame(data_dict)
-    df['Time'] = df.apply(lambda row: datetime_to_simstrat_time(datetime.fromtimestamp(row['datetimeEpoch']).replace(tzinfo=timezone.utc), reference_date), axis=1)
+    df['Time'] = df.apply(lambda row: datetime_to_simstrat_time(datetime.fromtimestamp(row['datetimeEpoch'], tz=timezone.utc), reference_date), axis=1)
     df["Tair"] = adjust_temperature_for_altitude_difference(df["temp"].values, elevation - grid_elevation)
     df["rain"] = df["precip"] * 0.001 # mm/hr to m/hr
     df["windspeed"] = df["windspeed"] * (1000/3600) # km/h to m/s
     df["sol"] = df["solarradiation"]
     df["cloud"] = df["cloudcover"] * 0.01 # % to decimal
-    df["vap"] = vapor_pressure_from_relative_humidity_and_temperature(df["temp"].values, df["humidity"])
+    # vapour pressure at the grid point (Gill 1982, as for the stations and ICON / COSMO)
+    df["vap"] = calculate_vapor_pressure(df["temp"].values, df["humidity"].values, air_pressure_from_elevation(grid_elevation))
     df["u"] = -df["windspeed"] * np.sin(df["winddir"] * np.pi / 180)
     df["v"] = -df["windspeed"] * np.cos(df["winddir"] * np.pi / 180)
     df = df[parameters]

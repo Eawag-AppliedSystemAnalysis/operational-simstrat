@@ -97,6 +97,31 @@ In-situ observations are used in two places:
 - **Calibration** — required to calibrate the lakes. Read from `lake-calibrator/observations` with the
   structure `{lake-key}/{parameter}.csv`. See [Calibration](#observations-1) for the format.
 
+## Topographic shading
+
+Mountains block the direct sunlight for part of the day, both at the lake and at the meteo station that measures the
+radiation. For the 81 Swiss lakes in `static/shading/` the global radiation is converted from the station to the lake
+(`topography_shading`, default `true`):
+
+- `static/shading/{lake-key}.csv`: share of the lake surface in direct sun for every hour (UTC) of a leap year
+  (366 rows x 24 columns; 0 also when the sun is below the horizon), computed with
+  [HORAYZON](https://doi.org/10.5194/gmd-15-6817-2022) from the swisstopo DHM25 (repository
+  topography-shading-of-swiss-lakes).
+- `static/shading/stations/{station-id}.csv`: the same (0 or 1) for the radiation stations used by these lakes, from
+  the horizon of the DHM25 at the station (1-degree azimuth steps up to 40 km, earth curvature and refraction
+  included). At the lake centres this agrees with HORAYZON within a few percent of the sunlit hours.
+- Only the direct part is shaded. With the clearness index si = 1 - cloud cover, the direct part of the unshaded
+  global radiation is 0.8 x si (diffuse fraction vs clearness index fitted on MeteoSwiss stations), so
+  G_lake = G_station x (1 - 0.8 si (1 - f_lake)) / (1 - 0.8 si (1 - f_station)).
+- Where the station is shaded and the lake is not, the diffuse station value is scaled up (by up to 5 on clear days).
+  The lake radiation is limited to the clear-sky radiation at the lake (with its shading), but never below the
+  station value, because the 24 h cloud estimate can otherwise give physically impossible hours (> 1361 W/m2).
+- The cloud cover estimated from the measured radiation compares it with the clear-sky radiation at the station
+  without its direct part while the station is shaded.
+- The forecast (ICON, VisualCrossing) and the ensemble members are treated as unshaded (f_station = 1).
+- The shading is taken at the middle of each hour (radiation values are means over the preceding hour).
+- Lakes without a file (outside Switzerland or crossing the border) are not changed.
+
 ## Run Simulation
 
 ### Docker
