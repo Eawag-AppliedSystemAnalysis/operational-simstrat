@@ -69,10 +69,17 @@ def download_forcing_data(output, start, end, forcing, forecast, forcing_forecas
 # Linear matches mean and spread like the legacy rescaling, but per month; ratio keeps non-negative variables
 # non-negative. Used only for gaps up to GAP_FILL_MAX_DAYS, where hold-out tests on real station data showed it beats
 # the legacy rescaling in every case; all other gaps and variables keep the legacy rescaling.
+# Precipitation: monthly ratio of the totals for gaps of any length (None = no limit). The legacy rescaling matches the
+# mean and spread of the hourly values and hardly changes the totals: e.g. for Lioson/Chavonnes/Bretaye (primary Col
+# des Mosses with hourly data from Oct 2015, 1981-2015 filled from Pully) the forcing was 28 % below the daily totals
+# measured at Col des Mosses in 1995-2014; with the monthly ratio from a 10-year reference -13 %.
 GAP_FILL_MAPPING = {"air_temperature": "linear", "relative_humidity": "linear", "vapour_pressure": "ratio",
-                    "global_radiation": "ratio"}
-GAP_FILL_MAX_DAYS = {"air_temperature": 90, "vapour_pressure": 90, "relative_humidity": 30, "global_radiation": 90}
+                    "global_radiation": "ratio", "precipitation": "ratio"}
+GAP_FILL_MAX_DAYS = {"air_temperature": 90, "vapour_pressure": 90, "relative_humidity": 30, "global_radiation": 90,
+                     "precipitation": None}
 GAP_FILL_REFERENCE = timedelta(days=3 * 365)
+# Longer reference for variables whose monthly totals vary strongly from year to year
+GAP_FILL_REFERENCE_VARIABLE = {"precipitation": timedelta(days=10 * 365)}
 GAP_FILL_MIN_MONTH_HOURS = 240
 GAP_FILL_MIN_TOTAL_HOURS = 720
 MID_MONTH_DOY = np.array([15.5, 45.0, 74.5, 105.0, 135.5, 166.0, 196.5, 227.5, 258.0, 288.5, 319.0, 349.5])
@@ -89,15 +96,15 @@ def legacy_rescale(arr, std, mean):
     return (arr - data_mean) / data_std * std + mean
 
 
-def reference_window(year, overlap_start, overlap_end):
-    """The GAP_FILL_REFERENCE period of the stations' common record nearest to the given year."""
+def reference_window(year, overlap_start, overlap_end, length=GAP_FILL_REFERENCE):
+    """The reference period (default GAP_FILL_REFERENCE) of the stations' common record nearest to the given year."""
     centre = datetime(year, 7, 2, tzinfo=timezone.utc)
-    ref_start = centre - GAP_FILL_REFERENCE / 2
-    ref_end = ref_start + GAP_FILL_REFERENCE
+    ref_start = centre - length / 2
+    ref_end = ref_start + length
     if ref_start < overlap_start:
-        ref_start, ref_end = overlap_start, overlap_start + GAP_FILL_REFERENCE
+        ref_start, ref_end = overlap_start, overlap_start + length
     if ref_end > overlap_end:
-        ref_start, ref_end = overlap_end - GAP_FILL_REFERENCE, overlap_end
+        ref_start, ref_end = overlap_end - length, overlap_end
     return max(ref_start, overlap_start), min(ref_end, overlap_end)
 
 
@@ -293,7 +300,8 @@ def backup_values_for_gap(primary, p_id, station, gap, overlap, elevation, endpo
     raw = pd.to_numeric(pd.Series(data["variables"][p_id]["data"]), errors="coerce").to_numpy(dtype=float)
     legacy = legacy_rescale(raw, primary["std"], primary["mean"]) if primary["adjust"] else raw
     backup = pd.Series(legacy, index=pd.to_datetime(data["time"]))
-    if p_id not in GAP_FILL_MAPPING or gap[1] - gap[0] > timedelta(days=GAP_FILL_MAX_DAYS[p_id]):
+    max_days = GAP_FILL_MAX_DAYS.get(p_id)
+    if p_id not in GAP_FILL_MAPPING or (max_days is not None and gap[1] - gap[0] > timedelta(days=max_days)):
         log.info("{}: {}: legacy rescaling".format(p_id, station["id"]), indent=3)
         return backup
     if p_id == "air_temperature":
@@ -316,7 +324,8 @@ def backup_values_for_gap(primary, p_id, station, gap, overlap, elevation, endpo
 def monthly_mapping_for_year(primary, p_id, station, year, overlap, elevation, endpoint, log):
     """The monthly mapping of the backup onto the primary for one year, fitted on the reference window nearest to
     it and cached. Returns (mapping or None, window or None)."""
-    window = reference_window(year, overlap[0], overlap[1]) if overlap[1] > overlap[0] else None
+    length = GAP_FILL_REFERENCE_VARIABLE.get(p_id, GAP_FILL_REFERENCE)
+    window = reference_window(year, overlap[0], overlap[1], length) if overlap[1] > overlap[0] else None
     key = (station["id"], window)
     if key not in primary["fits"]:
         primary["fits"][key] = None
