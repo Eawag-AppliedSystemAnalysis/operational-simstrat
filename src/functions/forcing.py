@@ -72,14 +72,16 @@ def download_forcing_data(output, start, end, forcing, forecast, forcing_forecas
 # Precipitation: monthly ratio of the totals for gaps of any length (None = no limit). The legacy rescaling matches the
 # mean and spread of the hourly values and hardly changes the totals: e.g. for Lioson/Chavonnes/Bretaye (primary Col
 # des Mosses with hourly data from Oct 2015, 1981-2015 filled from Pully) the forcing was 28 % below the daily totals
-# measured at Col des Mosses in 1995-2014; with the monthly ratio from a 10-year reference -13 %.
+# measured at Col des Mosses in 1995-2014; with the monthly ratio from the 3-year reference -18 % (most of the remaining
+# bias is a change of the station ratio: Col des Mosses/Pully 1.42 in 1995-2014, 1.22 in 2016-2025). Hold-out tests on 5
+# MeteoSwiss station pairs (gaps 1990-2004 and 2010-2019): mean absolute bias of the annual totals 10.5 % (legacy), 7.8 %
+# (monthly ratio, 10-year reference), 5.5 % (3-year reference); of the winter totals 15.4, 16.1 and 8.0 %. The legacy
+# rescaling also adds a constant drizzle to all dry hours of the backup.
 GAP_FILL_MAPPING = {"air_temperature": "linear", "relative_humidity": "linear", "vapour_pressure": "ratio",
                     "global_radiation": "ratio", "precipitation": "ratio"}
 GAP_FILL_MAX_DAYS = {"air_temperature": 90, "vapour_pressure": 90, "relative_humidity": 30, "global_radiation": 90,
                      "precipitation": None}
 GAP_FILL_REFERENCE = timedelta(days=3 * 365)
-# Longer reference for variables whose monthly totals vary strongly from year to year
-GAP_FILL_REFERENCE_VARIABLE = {"precipitation": timedelta(days=10 * 365)}
 GAP_FILL_MIN_MONTH_HOURS = 240
 # Ratio mapping of precipitation: a month needs at least this backup total [mm] in the reference period (otherwise the
 # ratio over all months is used), and the ratio is limited to these bounds, so that a nearly dry backup cannot produce an
@@ -335,7 +337,7 @@ def backup_values_for_gap(primary, p_id, station, gap, overlap, elevation, endpo
 def monthly_mapping_for_year(primary, p_id, station, year, overlap, elevation, endpoint, log):
     """The monthly mapping of the backup onto the primary for one year, fitted on the reference window nearest to
     it and cached. Returns (mapping or None, window or None)."""
-    length = GAP_FILL_REFERENCE_VARIABLE.get(p_id, GAP_FILL_REFERENCE)
+    length = GAP_FILL_REFERENCE
     window = reference_window(year, overlap[0], overlap[1], length) if overlap[1] > overlap[0] else None
     key = (station["id"], window)
     if key not in primary["fits"]:
