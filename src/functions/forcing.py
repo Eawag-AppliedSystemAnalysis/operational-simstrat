@@ -81,6 +81,12 @@ GAP_FILL_REFERENCE = timedelta(days=3 * 365)
 # Longer reference for variables whose monthly totals vary strongly from year to year
 GAP_FILL_REFERENCE_VARIABLE = {"precipitation": timedelta(days=10 * 365)}
 GAP_FILL_MIN_MONTH_HOURS = 240
+# Ratio mapping of precipitation: a month needs at least this backup total [mm] in the reference period (otherwise the
+# ratio over all months is used), and the ratio is limited to these bounds, so that a nearly dry backup cannot produce an
+# extreme factor. Monthly ratios between mountain and lowland stations were 0.59-3.67 in 3-year windows (5 MeteoSwiss
+# station pairs, 1990-2019); the 3-year backup totals of single months went down to 5 mm (Sion, Lugano).
+GAP_FILL_MIN_BACKUP_SUM = {"precipitation": 20.0}
+GAP_FILL_RATIO_BOUNDS = {"precipitation": (0.25, 4.0)}
 GAP_FILL_MIN_TOTAL_HOURS = 720
 MID_MONTH_DOY = np.array([15.5, 45.0, 74.5, 105.0, 135.5, 166.0, 196.5, 227.5, 258.0, 288.5, 319.0, 349.5])
 
@@ -121,7 +127,12 @@ def fit_monthly_mapping(p_id, primary, backup):
             if b.std() > 0 and p.std() > 0:
                 return {"mean_primary": p.mean(), "std_primary": p.std(), "mean_backup": b.mean(), "std_backup": b.std()}
             return None
-        return {"ratio": p.sum() / b.sum()} if b.sum() > 0 else None
+        if b.sum() <= 0 or b.sum() < GAP_FILL_MIN_BACKUP_SUM.get(p_id, 0.0):
+            return None
+        ratio = p.sum() / b.sum()
+        if p_id in GAP_FILL_RATIO_BOUNDS:
+            ratio = float(np.clip(ratio, *GAP_FILL_RATIO_BOUNDS[p_id]))
+        return {"ratio": ratio}
 
     overall = fit(common.iloc[:, 0], common.iloc[:, 1])
     if overall is None:
