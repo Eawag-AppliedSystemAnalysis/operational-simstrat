@@ -154,6 +154,31 @@ Where calibration is the argument file in `args/`
 
 The arguments follow the same structure as for running simstrat operational but with some additional parameters required.
 
+### Calibration setup
+
+The default setup is the one of the 2026 calibration study (60-lake comparison, see `calibration/`):
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `calibration_parameters` | `["a_seiche", "f_wind", "p_lw", "p_absorb"]` | Calibrated parameters (also `p_sw_ice`, `snow_temp`). Bounds and neutral start values in `PARAMETERS` in `src/calibrator.py`; `a_seiche` is calibrated in log space. |
+| `fixed_parameters` | `{"snow_temp": 1.0, "beta_sol": 0.55}` | Parameters fixed for all lakes. They are written into `Settings.par` and stored in `lake_parameters.json` with the calibrated ones, so the operational runs use the same values (the PAR template has `beta_sol` 0.35). |
+| `calibration_start` | `neutral` | Start values: the same neutral values for all lakes, or `previous` (values in `lake_parameters.json`). |
+| `absorb_bounds` | `secchi` | `p_absorb` bounds exp(±0.9/√N), clipped to 0.5–1.5, with N the number of measured Secchi depths in the calibration period (few measurements: wide bounds); `fixed`: 0.5–1.5. Calibrated for all lakes. |
+| `cmaes` | `{"population": 12, "max_generations": 30, "stop_relative": 0.005, "stop_generations": 3, "seed": 1}` | CMA-ES phase before PEST (lake-calibrator option `cmaes`); it stops when the best fit improved by less than 0.5 % over 3 generations. `false` switches it off. |
+| `derivative_increment`, `derivative_method` | `0.05`, `always_3` | PEST derivatives: 5 % increments, always central. |
+
+Ice parameters (`snow_temp`, `p_sw_ice`) are calibrated only for lakes with regular ice, flag `"regular_ice": true` in
+`static/lake_parameters.json` (the 65 ice lakes of the 2026 ice study); for the others they are fixed at their neutral
+value. A lake without the flag gets one model run with the neutral start values first: regular ice = ice on at least
+7 days in at least half of the complete winters and on average at least 20 ice days per winter (the criterion that
+selected the 65 lakes from 98 candidates).
+
+Each lake's calibration folder contains `calibration_setup.json` with the calibrated parameters and bounds, the fixed
+values and the results of the ice check and of the Secchi count.
+
+`cmaes`, `transform` and the derivative options need a lake-calibrator version with these options; CMA-ES with Docker
+needs a PEST image that supports `-m cmaes`.
+
 ### Observations
 
 Observations are required for the calibration, by default they should be located in `lake-calibrator/observations` with the structure `{lake-key}/{parameter}.csv`. For example `greifensee/temperature.csv`.

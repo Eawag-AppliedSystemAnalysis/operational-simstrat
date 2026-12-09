@@ -1,6 +1,7 @@
 [
   {
     "key": "aegeri",
+    "regular_ice": false,
     "name": "Lake Aegeri",
     "elevation": 724.0,
     "surface_area": 7.3,
@@ -71,6 +72,7 @@
   },
   {
     "key": "baldegg",
+    "regular_ice": false,
     "name": "Lake Baldegg",
     "elevation": 463.0,
     "surface_area": 5.2,
@@ -142,6 +144,7 @@
   },
   {
     "key": "hallwil",
+    "regular_ice": false,
     "name": "Lake Hallwil",
     "elevation": 449.0,
     "surface_area": 10.3,
@@ -220,6 +223,7 @@
   },
   {
     "key": "biel",
+    "regular_ice": false,
     "name": "Lake Biel",
     "elevation": 429.0,
     "surface_area": 39.3,
@@ -319,6 +323,7 @@
   },
   {
     "key": "upperconstance",
+    "regular_ice": false,
     "name": "Upper Lake Constance",
     "elevation": 395.0,
     "surface_area": 473.0,
@@ -424,6 +429,7 @@
   },
   {
     "key": "lowerconstance",
+    "regular_ice": false,
     "name": "Lower Lake Constance",
     "elevation": 395.0,
     "surface_area": 63.0,
@@ -502,6 +508,7 @@
   },
   {
     "key": "brienz",
+    "regular_ice": false,
     "name": "Lake Brienz",
     "elevation": 564.0,
     "surface_area": 29.8,
@@ -597,6 +604,7 @@
   },
   {
     "key": "thun",
+    "regular_ice": false,
     "name": "Lake Thun",
     "elevation": 558.0,
     "surface_area": 48.3,
@@ -701,6 +709,7 @@
   },
   {
     "key": "geneva",
+    "regular_ice": false,
     "name": "Lake Geneva",
     "elevation": 372.0,
     "surface_area": 580.0,
@@ -832,6 +841,7 @@
   },
   {
     "key": "greifensee",
+    "regular_ice": false,
     "name": "Greifensee",
     "elevation": 435.0,
     "surface_area": 8.5,
@@ -894,6 +904,7 @@
   },
   {
     "key": "gruyere",
+    "regular_ice": false,
     "name": "Lac de la Gruy\u00e8re",
     "elevation": 677.0,
     "surface_area": 9.6,
@@ -979,6 +990,7 @@
   },
   {
     "key": "klontalersee",
+    "regular_ice": true,
     "name": "Kl\u00f6ntalersee",
     "elevation": 848.0,
     "surface_area": 3.3,
@@ -1043,6 +1055,7 @@
   },
   {
     "key": "joux",
+    "regular_ice": false,
     "name": "Lac de Joux",
     "elevation": 1004.0,
     "surface_area": 8.77,
@@ -1104,6 +1117,7 @@
   },
   {
     "key": "maggiore",
+    "regular_ice": false,
     "name": "Lake Maggiore",
     "elevation": 193.0,
     "surface_area": 212.5,
@@ -1201,6 +1215,7 @@
   },
   {
     "key": "upperlugano",
+    "regular_ice": false,
     "name": "Upper Lake Lugano",
     "elevation": 271.0,
     "surface_area": 27.5,
@@ -1279,6 +1294,7 @@
   },
   {
     "key": "lowerlugano",
+    "regular_ice": false,
     "name": "Lower Lake Lugano",
     "elevation": 271.0,
     "surface_area": 20.3,
@@ -1374,6 +1390,7 @@
   },
   {
     "key": "lungern",
+    "regular_ice": false,
     "name": "Lake Lungern",
     "elevation": 688.0,
     "surface_area": 2.0,
@@ -1442,6 +1459,7 @@
   },
   {
     "key": "murten",
+    "regular_ice": false,
     "name": "Lake Murten",
     "elevation": 429.0,
     "surface_area": 22.8,
@@ -1529,6 +1547,7 @@
   },
   {
     "key": "neuchatel",
+    "regular_ice": false,
     "name": "Lake Neuch\u00e2tel",
     "elevation": 429.0,
     "surface_area": 218.3,
@@ -1666,6 +1685,7 @@
   },
   {
     "key": "pfaffikon",
+    "regular_ice": false,
     "name": "Lake Pf\u00e4ffikon",
     "elevation": 537.0,
     "surface_area": 3.3,
@@ -1728,6 +1748,7 @@
   },
   {
     "key": "sempach",
+    "regular_ice": false,
     "name": "Lake Sempach",
     "elevation": 504.0,
     "surface_area": 14.5,
@@ -1809,6 +1830,7 @@
   },
   {
     "key": "sarnen",
+    "regular_ice": false,
     "name": "Lake Sarnen",
     "elevation": 469.0,
     "surface_area": 7.5,
@@ -1885,6 +1907,7 @@
   },
   {
     "key": "lucernealpnachersee",
+    "regular_ice": false,
     "name": "Lake Lucerne: Alpnachersee",
     "elevation": 434.0,
     "surface_area": 4.5,
@@ -1971,6 +1994,7 @@
   },
   {
     "key": "lucerneurnersee",
+    "regular_ice": false,
     "name": "Lake Lucerne: Urnersee",
     "elevation": 434.0,
     "surface_area": 22.0,
@@ -2058,6 +2082,7 @@
   },
   {
     "key": "lucernegersauerandtreibbecken",
+    "regular_ice": false,
     "name": "Lake Lucerne: Gersauer- and Treibbecken",
     "elevation": 434.0,
     "surface_area": 30.0,
@@ -2153,6 +2178,7 @@
   },
   {
     "key": "lucernekreuztrichterandvitznauerbecken",
+    "regular_ice": false,
     "name": "Lake Lucerne: Kreuztrichter and Vitznauerbecken",
     "elevation": 434.0,
     "surface_area": 59.0,
@@ -2237,6 +2263,7 @@
   },
   {
     "key": "walensee",
+    "regular_ice": false,
     "name": "Walensee",
     "elevation": 419.0,
     "surface_area": 24.2,
@@ -2332,6 +2359,7 @@
   },
   {
     "key": "zug",
+    "regular_ice": false,
     "name": "Lake Zug",
     "elevation": 417.0,
     "surface_area": 38.3,
@@ -2409,6 +2437,7 @@
   },
   {
     "key": "sihlsee",
+    "regular_ice": true,
     "name": "Sihlsee",
     "elevation": 889.0,
     "surface_area": 11.3,
@@ -2520,6 +2549,7 @@
   },
   {
     "key": "upperzurich",
+    "regular_ice": false,
     "name": "Upper Lake Zurich",
     "elevation": 406.0,
     "surface_area": 20.3,
@@ -2593,6 +2623,7 @@
   },
   {
     "key": "lowerzurich",
+    "regular_ice": false,
     "name": "Lower Lake Zurich",
     "elevation": 406.0,
     "surface_area": 68.2,
@@ -2670,6 +2701,7 @@
   },
   {
     "key": "poschiavo",
+    "regular_ice": false,
     "name": "Lago di Poschiavo",
     "elevation": 962.0,
     "surface_area": 1.98,
@@ -2750,6 +2782,7 @@
   },
   {
     "key": "sils",
+    "regular_ice": true,
     "name": "Lake Sils",
     "elevation": 1797.0,
     "surface_area": 4.1,
@@ -2818,6 +2851,7 @@
   },
   {
     "key": "silvaplana",
+    "regular_ice": true,
     "name": "Lake Silvaplana",
     "elevation": 1791.0,
     "surface_area": 2.7,
@@ -2886,6 +2920,7 @@
   },
   {
     "key": "stmoritz",
+    "regular_ice": true,
     "name": "Lake St. Moritz",
     "elevation": 1768.0,
     "surface_area": 0.78,
@@ -2966,6 +3001,7 @@
   },
   {
     "key": "champfer",
+    "regular_ice": true,
     "name": "Lej da Champfer",
     "elevation": 1791.0,
     "surface_area": 0.51,
@@ -3028,6 +3064,7 @@
   },
   {
     "key": "lauerz",
+    "regular_ice": false,
     "name": "Lake Lauerz",
     "elevation": 447.0,
     "surface_area": 3.07,
@@ -3105,6 +3142,7 @@
   },
   {
     "key": "rotsee",
+    "regular_ice": false,
     "name": "Rotsee",
     "elevation": 419.0,
     "surface_area": 0.468,
@@ -3169,6 +3207,7 @@
   },
   {
     "key": "turlersee",
+    "regular_ice": false,
     "name": "T\u00fcrlersee",
     "elevation": 643.0,
     "surface_area": 0.499,
@@ -3223,6 +3262,7 @@
   },
   {
     "key": "amsoldingersee",
+    "regular_ice": true,
     "name": "Amsoldingersee",
     "elevation": 641.0,
     "surface_area": 0.3807,
@@ -3285,6 +3325,7 @@
   },
   {
     "key": "moossee",
+    "regular_ice": false,
     "name": "Moossee",
     "elevation": 521.0,
     "surface_area": 0.303,
@@ -3347,6 +3388,7 @@
   },
   {
     "key": "mauensee",
+    "regular_ice": true,
     "name": "Mauensee",
     "elevation": 504.0,
     "surface_area": 0.55,
@@ -3409,6 +3451,7 @@
   },
   {
     "key": "oeschinensee",
+    "regular_ice": true,
     "name": "Oeschinensee",
     "elevation": 1578.0,
     "surface_area": 1.115,
@@ -3482,6 +3525,7 @@
   },
   {
     "key": "soppensee",
+    "regular_ice": false,
     "name": "Soppensee",
     "elevation": 596.0,
     "surface_area": 0.2499,
@@ -3546,6 +3590,7 @@
   },
   {
     "key": "inkwilersee",
+    "regular_ice": true,
     "name": "Inkwilersee",
     "elevation": 461.0,
     "surface_area": 0.1016,
@@ -3608,6 +3653,7 @@
   },
   {
     "key": "huttwilersee",
+    "regular_ice": true,
     "name": "H\u00fcttwilersee",
     "elevation": 434.0,
     "surface_area": 0.34,
@@ -3669,6 +3715,7 @@
   },
   {
     "key": "cadagno",
+    "regular_ice": true,
     "name": "Lake Cadagno",
     "elevation": 1921.0,
     "surface_area": 0.26,
@@ -3749,6 +3796,7 @@
   },
   {
     "key": "husemersee",
+    "regular_ice": true,
     "name": "Husemersee",
     "elevation": 409.6,
     "surface_area": 0.0799,
@@ -3803,6 +3851,7 @@
   },
   {
     "key": "huttnersee",
+    "regular_ice": true,
     "name": "H\u00fcttnersee",
     "elevation": 658.3,
     "surface_area": 0.165,
@@ -3865,6 +3914,7 @@
   },
   {
     "key": "lutzelsee",
+    "regular_ice": true,
     "name": "L\u00fctzelsee",
     "elevation": 500.0,
     "surface_area": 0.128,
@@ -3918,6 +3968,7 @@
   },
   {
     "key": "mettmenhaslisee",
+    "regular_ice": true,
     "name": "Mettmenhaslisee",
     "elevation": 417.9,
     "surface_area": 0.0251,
@@ -3978,6 +4029,7 @@
   },
   {
     "key": "egelsee",
+    "regular_ice": true,
     "name": "Egelsee",
     "elevation": 494.4,
     "surface_area": 0.0428,
@@ -4031,6 +4083,7 @@
   },
   {
     "key": "untererchatzensee",
+    "regular_ice": true,
     "name": "UntererChatzensee",
     "elevation": 439.1,
     "surface_area": 0.192,
@@ -4086,6 +4139,7 @@
   },
   {
     "key": "seeweidsee",
+    "regular_ice": true,
     "name": "Seeweidsee",
     "elevation": 550.1,
     "surface_area": 0.0116,
@@ -4139,6 +4193,7 @@
   },
   {
     "key": "burgaschisee",
+    "regular_ice": false,
     "name": "Burg\u00e4schisee",
     "elevation": 464.7,
     "surface_area": 0.206,
@@ -4206,6 +4261,7 @@
   },
   {
     "key": "burgseeli",
+    "regular_ice": true,
     "name": "Burgseeli",
     "elevation": 612.9,
     "surface_area": 0.0525,
@@ -4271,6 +4327,7 @@
   },
   {
     "key": "dittligsee",
+    "regular_ice": true,
     "name": "Dittligsee",
     "elevation": 652.0,
     "surface_area": 0.0602,
@@ -4333,6 +4390,7 @@
   },
   {
     "key": "gerzensee",
+    "regular_ice": true,
     "name": "Gerzensee",
     "elevation": 592.4,
     "surface_area": 0.252,
@@ -4395,6 +4453,7 @@
   },
   {
     "key": "lobsigensee",
+    "regular_ice": true,
     "name": "Lobsigensee",
     "elevation": 514.2,
     "surface_area": 0.0173,
@@ -4455,6 +4514,7 @@
   },
   {
     "key": "chlimoossee",
+    "regular_ice": true,
     "name": "Chli Moossee",
     "elevation": 520.6,
     "surface_area": 0.0171,
@@ -4508,6 +4568,7 @@
   },
   {
     "key": "uebeschisee",
+    "regular_ice": true,
     "name": "Uebeschisee",
     "elevation": 641.0,
     "surface_area": 0.142,
@@ -4570,6 +4631,7 @@
   },
   {
     "key": "bret",
+    "regular_ice": false,
     "name": "Lac de Bret",
     "elevation": 674.0,
     "surface_area": 0.5,
@@ -4635,6 +4697,7 @@
   },
   {
     "key": "brenet",
+    "regular_ice": true,
     "name": "Lac Brenet",
     "elevation": 1002.0,
     "surface_area": 0.65,
@@ -4687,6 +4750,7 @@
   },
   {
     "key": "chavonnes",
+    "regular_ice": true,
     "name": "Lac des Chavonnes",
     "elevation": 1690.0,
     "surface_area": 0.051,
@@ -4759,6 +4823,7 @@
   },
   {
     "key": "bretaye",
+    "regular_ice": true,
     "name": "Lac de Bretaye",
     "elevation": 1780.0,
     "surface_area": 0.045,
@@ -4820,6 +4885,7 @@
   },
   {
     "key": "lioson",
+    "regular_ice": true,
     "name": "Lac Lioson",
     "elevation": 1848.0,
     "surface_area": 0.065,
@@ -4890,6 +4956,7 @@
   },
   {
     "key": "tome",
+    "regular_ice": true,
     "name": "Lago di Tome",
     "elevation": 1692.0,
     "surface_area": 0.058,
@@ -4949,6 +5016,7 @@
   },
   {
     "key": "barone",
+    "regular_ice": true,
     "name": "Lago Barone",
     "elevation": 2391.0,
     "surface_area": 0.069,
@@ -5006,6 +5074,7 @@
   },
   {
     "key": "superiore",
+    "regular_ice": true,
     "name": "Lago Superiore",
     "elevation": 2128.0,
     "surface_area": 0.079,
@@ -5068,6 +5137,7 @@
   },
   {
     "key": "sassolo",
+    "regular_ice": true,
     "name": "Lago di Sassolo",
     "elevation": 2074.0,
     "surface_area": 0.053,
@@ -5130,6 +5200,7 @@
   },
   {
     "key": "geistsee",
+    "regular_ice": true,
     "name": "Geistsee",
     "elevation": 660,
     "surface_area": 0.0095,
@@ -5192,6 +5263,7 @@
   },
   {
     "key": "lenkerseeli",
+    "regular_ice": true,
     "name": "Lenkerseeli",
     "elevation": 1065,
     "surface_area": 0.02,
@@ -5245,6 +5317,7 @@
   },
   {
     "key": "stockseewli",
+    "regular_ice": true,
     "name": "Stockseewli",
     "elevation": 1620.0,
     "surface_area": 0.0028,
@@ -5307,6 +5380,7 @@
   },
   {
     "key": "oberesbanzlauiseeli",
+    "regular_ice": true,
     "name": "Oberes B\u00e4nzlauiseeli",
     "elevation": 2216.0,
     "surface_area": 0.014,
@@ -5374,6 +5448,7 @@
   },
   {
     "key": "steinsee",
+    "regular_ice": true,
     "name": "Steinsee",
     "elevation": 1933.0,
     "surface_area": 0.116,
@@ -5434,6 +5509,7 @@
   },
   {
     "key": "barchetsee",
+    "regular_ice": true,
     "name": "Barchetsee",
     "elevation": 463.9,
     "surface_area": 0.0106,
@@ -5487,6 +5563,7 @@
   },
   {
     "key": "bichelsee",
+    "regular_ice": true,
     "name": "Bichelsee",
     "elevation": 590.6,
     "surface_area": 0.093,
@@ -5540,6 +5617,7 @@
   },
   {
     "key": "hasenseeost",
+    "regular_ice": true,
     "name": "Hasensee Ost",
     "elevation": 435.0,
     "surface_area": 0.07,
@@ -5593,6 +5671,7 @@
   },
   {
     "key": "hasenseewest",
+    "regular_ice": true,
     "name": "Hasensee West",
     "elevation": 435.0,
     "surface_area": 0.041,
@@ -5646,6 +5725,7 @@
   },
   {
     "key": "hauptwilerweiher",
+    "regular_ice": true,
     "name": "Hauptwiler Weiher",
     "elevation": 545.1,
     "surface_area": 0.023,
@@ -5699,6 +5779,7 @@
   },
   {
     "key": "hugiweiher",
+    "regular_ice": true,
     "name": "Hugiweiher",
     "elevation": 382.0,
     "surface_area": 0.01,
@@ -5752,6 +5833,7 @@
   },
   {
     "key": "obererbommerweiher",
+    "regular_ice": true,
     "name": "Oberer Bommerweiher",
     "elevation": 528.8,
     "surface_area": 0.092,
@@ -5805,6 +5887,7 @@
   },
   {
     "key": "marwilermoos",
+    "regular_ice": true,
     "name": "M\u00e4rwiler Moos",
     "elevation": 500.1,
     "surface_area": 0.028,
@@ -5858,6 +5941,7 @@
   },
   {
     "key": "nussbommersee",
+    "regular_ice": true,
     "name": "Nussbommersee",
     "elevation": 434.2,
     "surface_area": 0.25,
@@ -5911,6 +5995,7 @@
   },
   {
     "key": "vagoweiher",
+    "regular_ice": true,
     "name": "Vago Weiher",
     "elevation": 407.9,
     "surface_area": 0.025,
@@ -5964,6 +6049,7 @@
   },
   {
     "key": "wilemersee",
+    "regular_ice": true,
     "name": "Wilemersee",
     "elevation": 504.4,
     "surface_area": 0.01,
@@ -6017,6 +6103,7 @@
   },
   {
     "key": "wistererweiher",
+    "regular_ice": true,
     "name": "Wisterer Weiher",
     "elevation": 410.5,
     "surface_area": 0.025,
@@ -6074,6 +6161,7 @@
   },
   {
     "key": "garda",
+    "regular_ice": false,
     "name": "Lake Garda",
     "elevation": 65.0,
     "surface_area": 370,
@@ -6162,6 +6250,7 @@
   },
   {
     "key": "caldonazzo",
+    "regular_ice": false,
     "name": "Lake Caldonazzo",
     "elevation": 449,
     "surface_area": 5.38,
@@ -6232,6 +6321,7 @@
   },
   {
     "key": "iseo",
+    "regular_ice": false,
     "name": "Lake Iseo",
     "elevation": 185,
     "surface_area": 65.3,
@@ -6297,6 +6387,7 @@
   },
   {
     "key": "como",
+    "regular_ice": false,
     "name": "Lake Como",
     "elevation": 198,
     "surface_area": 146,
@@ -6393,6 +6484,7 @@
   },
   {
     "key": "bled",
+    "regular_ice": false,
     "name": "Lake Bled",
     "elevation": 475,
     "surface_area": 1.45,
@@ -6459,6 +6551,7 @@
   },
   {
     "key": "mondsee",
+    "regular_ice": false,
     "name": "Mondsee",
     "elevation": 481,
     "surface_area": 14.2,
@@ -6522,6 +6615,7 @@
   },
   {
     "key": "traunsee",
+    "regular_ice": false,
     "name": "Traunsee",
     "elevation": 423,
     "surface_area": 24.35,
@@ -6585,6 +6679,7 @@
   },
   {
     "key": "attersee",
+    "regular_ice": false,
     "name": "Attersee",
     "elevation": 469,
     "surface_area": 46.2,
@@ -6648,6 +6743,7 @@
   },
   {
     "key": "faaker",
+    "regular_ice": true,
     "name": "Faaker See",
     "elevation": 554,
     "surface_area": 2.2,
@@ -6708,6 +6804,7 @@
   },
   {
     "key": "fuschlsee",
+    "regular_ice": false,
     "name": "Fuschlsee",
     "elevation": 664,
     "surface_area": 2.7,
@@ -6762,6 +6859,7 @@
   },
   {
     "key": "wolfgangsee",
+    "regular_ice": true,
     "name": "Wolfgangsee",
     "elevation": 538,
     "surface_area": 13.0,
@@ -6816,6 +6914,7 @@
   },
   {
     "key": "grabensee",
+    "regular_ice": false,
     "name": "Grabensee",
     "elevation": 503,
     "surface_area": 1.3,
@@ -6870,6 +6969,7 @@
   },
   {
     "key": "irrsee",
+    "regular_ice": false,
     "name": "Irrsee",
     "elevation": 553,
     "surface_area": 3.5,
@@ -6930,6 +7030,7 @@
   },
   {
     "key": "mattsee",
+    "regular_ice": false,
     "name": "Mattsee",
     "elevation": 503,
     "surface_area": 3.6,
@@ -6984,6 +7085,7 @@
   },
   {
     "key": "millstaetter",
+    "regular_ice": true,
     "name": "Millst\u00e4tter See",
     "elevation": 588,
     "surface_area": 13.28,
@@ -7047,6 +7149,7 @@
   },
   {
     "key": "obertrumer",
+    "regular_ice": false,
     "name": "Obertrumer",
     "elevation": 503,
     "surface_area": 4.88,
@@ -7101,6 +7204,7 @@
   },
   {
     "key": "ossiacher",
+    "regular_ice": true,
     "name": "Ossiacher See",
     "elevation": 501,
     "surface_area": 10.38,
@@ -7165,6 +7269,7 @@
   },
   {
     "key": "wallersee",
+    "regular_ice": false,
     "name": "Wallersee",
     "elevation": 505,
     "surface_area": 6.1,
@@ -7219,6 +7324,7 @@
   },
   {
     "key": "worthersee",
+    "regular_ice": false,
     "name": "W\u00f6rthersee",
     "elevation": 439,
     "surface_area": 19.39,
@@ -7286,6 +7392,7 @@
   },
   {
     "key": "zeller",
+    "regular_ice": false,
     "name": "Zeller",
     "elevation": 750,
     "surface_area": 4.55,
@@ -7344,6 +7451,7 @@
   },
   {
     "key": "annecy",
+    "regular_ice": false,
     "name": "Lake Annecy",
     "elevation": 446.97,
     "surface_area": 27.59,
@@ -7424,6 +7532,7 @@
   },
   {
     "key": "bourget",
+    "regular_ice": false,
     "name": "Lac du Bourget",
     "elevation": 231.5,
     "surface_area": 44.5,
@@ -7513,6 +7622,7 @@
   },
   {
     "key": "aiguebelette",
+    "regular_ice": false,
     "name": "Lac d'Aiguebelette",
     "elevation": 373,
     "surface_area": 5.45,
@@ -7590,6 +7700,7 @@
   },
   {
     "key": "riegsee",
+    "regular_ice": true,
     "name": "Riegsee",
     "elevation": 655.6,
     "surface_area": 1.88,
@@ -7657,6 +7768,7 @@
   },
   {
     "key": "worthsee",
+    "regular_ice": false,
     "name": "W\u00f6rthsee",
     "elevation": 560.4,
     "surface_area": 4.33,
@@ -7724,6 +7836,7 @@
   },
   {
     "key": "weissensee",
+    "regular_ice": true,
     "name": "Weissensee",
     "elevation": 787.3,
     "surface_area": 1.35,
@@ -7791,6 +7904,7 @@
   },
   {
     "key": "walchensee",
+    "regular_ice": true,
     "name": "Walchensee",
     "elevation": 800.8,
     "surface_area": 16.11,
@@ -7861,6 +7975,7 @@
   },
   {
     "key": "tachinger",
+    "regular_ice": false,
     "name": "Tachinger See",
     "elevation": 442.1,
     "surface_area": 2.36,
@@ -7928,6 +8043,7 @@
   },
   {
     "key": "tegernsee",
+    "regular_ice": false,
     "name": "Tegernsee",
     "elevation": 725.5,
     "surface_area": 8.9,
@@ -7997,6 +8113,7 @@
   },
   {
     "key": "starnberger",
+    "regular_ice": false,
     "name": "Starnberger See",
     "elevation": 584.2,
     "surface_area": 56.36,
@@ -8071,6 +8188,7 @@
   },
   {
     "key": "staffelsee",
+    "regular_ice": false,
     "name": "Staffelsee",
     "elevation": 648.6,
     "surface_area": 7.66,
@@ -8138,6 +8256,7 @@
   },
   {
     "key": "simssee",
+    "regular_ice": false,
     "name": "Simssee",
     "elevation": 470.1,
     "surface_area": 6.49,
@@ -8201,6 +8320,7 @@
   },
   {
     "key": "seehamer",
+    "regular_ice": true,
     "name": "Seehamer See",
     "elevation": 653.0,
     "surface_area": 1.11,
@@ -8268,6 +8388,7 @@
   },
   {
     "key": "schliersee",
+    "regular_ice": true,
     "name": "Schliersee",
     "elevation": 776.8,
     "surface_area": 2.22,
@@ -8337,6 +8458,7 @@
   },
   {
     "key": "niedersonthofener",
+    "regular_ice": true,
     "name": "Niedersonthofener See",
     "elevation": 703.0,
     "surface_area": 1.35,
@@ -8404,6 +8526,7 @@
   },
   {
     "key": "konigsee",
+    "regular_ice": false,
     "name": "K\u00f6nigssee",
     "elevation": 603.3,
     "surface_area": 5.22,
@@ -8474,6 +8597,7 @@
   },
   {
     "key": "kochelsee",
+    "regular_ice": false,
     "name": "Kochelsee",
     "elevation": 598.8,
     "surface_area": 5.95,
@@ -8544,6 +8668,7 @@
   },
   {
     "key": "hopfensee",
+    "regular_ice": true,
     "name": "Hopfensee",
     "elevation": 783.8,
     "surface_area": 1.94,
@@ -8604,6 +8729,7 @@
   },
   {
     "key": "gruntensee",
+    "regular_ice": true,
     "name": "Gr\u00fcntensee",
     "elevation": 876.0,
     "surface_area": 1.25,
@@ -8662,6 +8788,7 @@
   },
   {
     "key": "grosseralpsee",
+    "regular_ice": true,
     "name": "Gro\u00dfer Alpsee",
     "elevation": 724.6,
     "surface_area": 2.47,
@@ -8725,6 +8852,7 @@
   },
   {
     "key": "eibsee",
+    "regular_ice": true,
     "name": "Eibsee",
     "elevation": 972.7,
     "surface_area": 1.77,
@@ -8788,6 +8916,7 @@
   },
   {
     "key": "chiemsee",
+    "regular_ice": false,
     "name": "Chiemsee",
     "elevation": 518.2,
     "surface_area": 79.9,
@@ -8854,6 +8983,7 @@
   },
   {
     "key": "bannwaldsee",
+    "regular_ice": true,
     "name": "Bannwaldsee",
     "elevation": 785.9,
     "surface_area": 2.28,
@@ -8916,6 +9046,7 @@
   },
   {
     "key": "ammersee",
+    "regular_ice": false,
     "name": "Ammersee",
     "elevation": 532.9,
     "surface_area": 46.6,
@@ -8987,6 +9118,7 @@
   },
   {
     "key": "arendsee",
+    "regular_ice": false,
     "name": "Arendsee",
     "elevation": 23,
     "surface_area": 5.11,

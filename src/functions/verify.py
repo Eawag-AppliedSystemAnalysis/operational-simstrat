@@ -43,6 +43,16 @@ def verify_list(value):
         raise ValueError("{} is not a valid list.".format(value))
 
 
+def verify_cmaes(value):
+    if value is not False and not isinstance(value, dict):
+        raise ValueError("{} is not a valid dictionary or false.".format(value))
+
+
+def verify_name_list(value):
+    if not isinstance(value, (list, str)):
+        raise ValueError("{} is not a valid list or comma-separated string.".format(value))
+
+
 def verify_float(value):
     float_value = float(value)
     if not isinstance(float_value, float):
