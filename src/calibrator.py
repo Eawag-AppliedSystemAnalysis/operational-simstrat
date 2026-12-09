@@ -30,11 +30,11 @@ PARAMETERS = {
 # Parameters without effect on lakes without regular ice: fixed at their neutral value there
 ICE_PARAMETERS = ["snow_temp", "p_sw_ice"]
 # Lakes with regular ice: flag "regular_ice" in lake_parameters.json. Without the flag, one model run with the neutral
-# start values decides (criterion of the 2026 ice study: 65 of 98 candidate lakes): ice on at least ICE_MIN_DAYS days in
-# at least ICE_MIN_SHARE of the complete winters and on average at least ICE_MIN_MEAN_DAYS ice days per winter.
+# start values decides: ice on at least ICE_MIN_DAYS days in at least ICE_MIN_SHARE of the complete winters. Deliberately
+# loose: calibrating p_sw_ice on a lake that hardly freezes costs little, missing a lake with ice costs fit every winter,
+# and the neutral start values can be several degrees off in winter (in both directions).
 ICE_MIN_DAYS = 7
-ICE_MIN_SHARE = 0.5
-ICE_MIN_MEAN_DAYS = 20
+ICE_MIN_SHARE = 0.1
 ABSORB_K = 0.9           # Secchi bounds of p_absorb: exp(+-ABSORB_K / sqrt(N)), N measured Secchi depths
 
 
@@ -89,8 +89,7 @@ def absorb_bounds(simulation_dir, reference_date, start, end):
 
 def has_regular_ice(model, values, log_dir):
     """One model run in a copy of the simulation folder with the given parameters (fallback for lakes without the
-    "regular_ice" flag): True if ICE_MIN_SHARE of the complete winters have ice on at least ICE_MIN_DAYS days and the
-    complete winters have on average at least ICE_MIN_MEAN_DAYS ice days."""
+    "regular_ice" flag): True if at least ICE_MIN_SHARE of the complete winters have ice on at least ICE_MIN_DAYS days."""
     d = os.path.join(log_dir, "icecheck")
     if os.path.exists(d):
         shutil.rmtree(d)
@@ -122,7 +121,7 @@ def has_regular_ice(model, values, log_dir):
     share = sum(d >= ICE_MIN_DAYS for d in complete) / len(complete)
     mean_days = sum(complete) / len(complete)
     note = "ice (>= {} days) in {:.0%} of {} winters, mean {:.1f} ice days".format(ICE_MIN_DAYS, share, len(complete), mean_days)
-    return share >= ICE_MIN_SHARE and mean_days >= ICE_MIN_MEAN_DAYS, note
+    return share >= ICE_MIN_SHARE, note
 
 
 def task(parameters, args):

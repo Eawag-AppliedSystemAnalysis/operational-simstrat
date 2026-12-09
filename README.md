@@ -170,8 +170,9 @@ The default setup is the one of the 2026 calibration study (60-lake comparison, 
 Ice parameters (`snow_temp`, `p_sw_ice`) are calibrated only for lakes with regular ice, flag `"regular_ice": true` in
 `static/lake_parameters.json` (the 65 ice lakes of the 2026 ice study); for the others they are fixed at their neutral
 value. A lake without the flag gets one model run with the neutral start values first: regular ice = ice on at least
-7 days in at least half of the complete winters and on average at least 20 ice days per winter (the criterion that
-selected the 65 lakes from 98 candidates).
+7 days in at least 10 % of the complete winters. The criterion is deliberately loose: calibrating `p_sw_ice` on a lake
+that hardly freezes costs little, missing a lake with ice costs fit every winter. Set the flag for new lakes once their
+ice behaviour is known.
 
 Each lake's calibration folder contains `calibration_setup.json` with the calibrated parameters and bounds, the fixed
 values and the results of the ice check and of the Secchi count.
