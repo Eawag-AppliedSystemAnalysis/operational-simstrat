@@ -8526,7 +8526,7 @@
   },
   {
     "key": "konigsee",
-    "regular_ice": true,
+    "regular_ice": false,
     "name": "K\u00f6nigssee",
     "elevation": 603.3,
     "surface_area": 5.22,
