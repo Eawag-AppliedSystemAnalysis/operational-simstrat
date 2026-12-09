@@ -29,12 +29,12 @@ PARAMETERS = {
 }
 # Parameters without effect on lakes without regular ice: fixed at their neutral value there
 ICE_PARAMETERS = ["snow_temp", "p_sw_ice"]
-# Lakes with regular ice: flag "regular_ice" in lake_parameters.json. Without the flag, one model run with the neutral
-# start values decides: ice on at least ICE_MIN_DAYS days in at least ICE_MIN_SHARE of the complete winters. Deliberately
-# loose: calibrating p_sw_ice on a lake that hardly freezes costs little, missing a lake with ice costs fit every winter,
-# and the neutral start values can be several degrees off in winter (in both directions).
-ICE_MIN_DAYS = 7
-ICE_MIN_SHARE = 0.1
+# Lakes with regular ice: flag "regular_ice" in lake_parameters.json, set with this criterion from runs with the
+# calibrated parameters (2026): ice on at least ICE_MIN_DAYS days in at least ICE_MIN_SHARE of the complete winters. Loose
+# on purpose: it includes lakes that freeze for weeks only in cold winters, where p_sw_ice matters. Without the flag, one
+# model run decides with the same criterion, with the lake's previous parameters (neutral values where there are none).
+ICE_MIN_DAYS = 14
+ICE_MIN_SHARE = 1 / 3
 ABSORB_K = 0.9           # Secchi bounds of p_absorb: exp(+-ABSORB_K / sqrt(N)), N measured Secchi depths
 
 
@@ -148,8 +148,8 @@ def task(parameters, args):
             regular = bool(parameters["regular_ice"])
             notes["ice"] = "regular_ice = {} (lake_parameters.json)".format(regular)
         else:
-            neutral = {n: PARAMETERS[n]["neutral"] for n in PARAMETERS}
-            regular, notes["ice"] = has_regular_ice(model, dict(neutral, **fixed),
+            values = {n: parameters.get(n, PARAMETERS[n]["neutral"]) for n in PARAMETERS}
+            regular, notes["ice"] = has_regular_ice(model, dict(values, **fixed),
                                                     os.path.join(args["calibration_dir"], key + "_work"))
             notes["ice"] = "ice check (no regular_ice flag): " + notes["ice"]
         if not regular:
