@@ -15,7 +15,7 @@ class Config(object):
             "simulation_dir": {"default": os.path.join(self.repo_dir, "runs"), "verify": verify.verify_path, "desc": "Path to the simulation directory"},
             "directory": {"default": False, "verify": verify.verify_string, "desc": "Name of the run folder inside simulation_dir; defaults to the lake key when not set"},
             "observations_dir": {"default": os.path.join(self.repo_dir, "observations"), "verify": verify.verify_string, "desc": "Folder containing {key}.csv initial-condition profiles per lake"},
-            "simstrat_version": {"default": "3.0.4", "verify": verify.verify_string, "desc": "Version of Simstrat"},
+            "simstrat_version": {"default": "3.1", "verify": verify.verify_string, "desc": "Version of Simstrat"},
             "couple_aed2": {"default": True, "verify": verify.verify_bool, "desc": "Couple water quality model AED2"},
             "forecast": {"default": True, "verify": verify.verify_bool, "desc": "Forecast values using meteo forecast"},
             "ensemble_forecast": {"default": False, "verify": verify.verify_bool, "desc": "Run every ICON-CH2-EPS member for the forecast days and publish the median run with T_p10/T_p90 (MeteoSwiss ICON lakes only, falls back to the ensemble-mean forecast)"},
@@ -90,7 +90,7 @@ class CalibratorConfig(Config):
         self.default_args["agents"] = {"default": 3, "verify": verify.verify_integer, "desc": "Number of PEST agents"}
         self.default_args["download_observations"] = {"default": False, "verify": verify.verify_bool, "desc": "Download observations"}
         self.default_args["observations_url"] = {"default": False, "verify": verify.verify_string, "desc": "Link to download observations"}
-        self.default_args["calibration_parameters"] = {"default": ["a_seiche", "f_wind", "p_lw", "p_absorb"], "verify": verify.verify_name_list,
+        self.default_args["calibration_parameters"] = {"default": ["a_seiche", "f_wind", "p_lw", "p_absorb", "p_sw_ice"], "verify": verify.verify_name_list,
                                                        "desc": "Calibrated model parameters (available: a_seiche, f_wind, p_lw, p_absorb, p_sw_ice, snow_temp)"}
         self.default_args["fixed_parameters"] = {"default": {"snow_temp": 1.0, "beta_sol": 0.55}, "verify": verify.verify_dict,
                                                  "desc": "Model parameters fixed for all lakes, also stored in lake_parameters.json"}

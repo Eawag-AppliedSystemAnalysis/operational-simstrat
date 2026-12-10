@@ -5,7 +5,7 @@ from .general import datetime_to_simstrat_time, air_pressure_from_elevation, sei
 
 
 def update_par_file(simstrat_version, file_path, start_date, end_date, snapshot, parameters, args, log):
-    if simstrat_version in ["3.0.3", "3.0.4"]:
+    if simstrat_version in ["3.0.3", "3.0.4", "3.1"]:
         with open(file_path) as f:
             par = json.load(f)
 
