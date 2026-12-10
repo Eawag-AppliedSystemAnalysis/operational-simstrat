@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--start", required=True, help="first day of the hourly free run (YYYY-MM-DD)")
     ap.add_argument("--end", required=True, help="last day (must be inside the forcing)")
     ap.add_argument("--raw", help="raw observations, for the output depths (default: as the fit tools)")
-    ap.add_argument("--simstrat-version", default="3.0.4")
+    ap.add_argument("--simstrat-version", default="3.1")
     ap.add_argument("--docker-dir", help="repository path as Docker sees it, if different")
     cli = ap.parse_args()
     common.setup_logging()

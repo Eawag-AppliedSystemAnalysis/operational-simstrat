@@ -105,7 +105,7 @@ The Simstrat docker image is available [here.](https://hub.docker.com/r/eawag/si
 
 ```bash
 cd {{ run_folder }}
-docker run -v $(pwd):/simstrat/run eawag/simstrat:3.0.4 Settings.par
+docker run -v $(pwd):/simstrat/run eawag/simstrat:3.1 Settings.par
 ```
 
 ### Locally compiled
@@ -153,6 +153,38 @@ python src/calibrator.py calibration
 Where calibration is the argument file in `args/`
 
 The arguments follow the same structure as for running simstrat operational but with some additional parameters required.
+
+### Calibration setup
+
+The default setup is the one of the 2026 calibration study (60-lake comparison, see `calibration/`):
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `calibration_parameters` | `["a_seiche", "f_wind", "p_lw", "p_absorb", "p_sw_ice"]` | Calibrated parameters (also `snow_temp`); `p_sw_ice` only for lakes with regular ice (see below). Bounds and neutral start values in `PARAMETERS` in `src/calibrator.py`; `a_seiche` is calibrated in log space. |
+| `fixed_parameters` | `{"snow_temp": 1.0, "beta_sol": 0.55}` | Parameters fixed for all lakes. They are written into `Settings.par` and stored in `lake_parameters.json` with the calibrated ones, so the operational runs use the same values (`par/simstrat_3.1.par` has the same defaults; older templates have `beta_sol` 0.35). |
+| `calibration_start` | `neutral` | Start values: the same neutral values for all lakes, or `previous` (values in `lake_parameters.json`). |
+| `absorb_bounds` | `secchi` | `p_absorb` bounds exp(±0.9/√N), clipped to 0.5–1.5, with N the number of measured Secchi depths in the calibration period (few measurements: wide bounds); `fixed`: 0.5–1.5. Calibrated for all lakes. |
+| `cmaes` | `{"population": 12, "max_generations": 30, "stop_relative": 0.005, "stop_generations": 3, "seed": 1}` | CMA-ES phase before PEST (lake-calibrator option `cmaes`); it stops when the best fit improved by less than 0.5 % over 3 generations. `false` switches it off. |
+| `derivative_increment`, `derivative_method` | `0.05`, `always_3` | PEST derivatives: 5 % increments, always central. |
+
+Model configuration (`par/simstrat_3.1.par`, Simstrat with the revised ice model): sediment heat on
+(`SedimentHeat` 1) and the albedo of the snow/ice cover by ice thickness and surface temperature (`IceAlbedoModel` 2,
+Pirazzini et al. 2006 with the FLake temperature dependence), as in the 2026 calibration study. It needs the Docker image
+`eawag/simstrat:3.1` (Simstrat master with the revised ice model); older images ignore the two switches.
+
+Ice parameters (`snow_temp`, `p_sw_ice`) are calibrated only for lakes with regular ice, flag `"regular_ice": true` in
+`static/lake_parameters.json`; for the others they are fixed at their neutral value. Regular ice = ice on at least 14 days
+in at least a third of the complete winters, in runs with the calibrated parameters (74 lakes, December 2026). The
+criterion is loose on purpose: it includes lakes that freeze for weeks only in cold winters, where `p_sw_ice` matters.
+A lake without the flag gets one model run with the same criterion first, with its previous parameters from
+`lake_parameters.json` (neutral values where there are none). Set the flag for new lakes once their ice behaviour is
+known (observations, or a run with calibrated parameters).
+
+Each lake's calibration folder contains `calibration_setup.json` with the calibrated parameters and bounds, the fixed
+values and the results of the ice check and of the Secchi count.
+
+`cmaes`, `transform` and the derivative options need a lake-calibrator version with these options; CMA-ES with Docker
+needs a PEST image that supports `-m cmaes`.
 
 ### Observations
 

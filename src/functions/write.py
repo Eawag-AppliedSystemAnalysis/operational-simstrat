@@ -81,7 +81,7 @@ def write_absorption(absorption, file_path, merge_inputs, log):
 
 
 def write_par_file(simstrat_version, par, simulation_dir):
-    if simstrat_version in ["3.0.3", "3.0.4"]:
+    if simstrat_version in ["3.0.3", "3.0.4", "3.1"]:
         with open(os.path.join(simulation_dir, "Settings.par"), 'w') as f:
             json.dump(par, f, indent=4)
     else:
